@@ -16,7 +16,9 @@ public class RPGStatsHandler {
 
     private static final ResourceLocation STR_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "str_mod_id");
     private static final ResourceLocation CON_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "con_mod_id");
+    private static final ResourceLocation CON_MOD_ID_2 = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "con_mod_id_2");
     private static final ResourceLocation DEX_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "dex_mod_id");
+    private static final ResourceLocation DEX_MOD_ID_2 = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "dex_mod_id_2");
     private static final ResourceLocation WIS_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "wis_mod_id");
     private static final ResourceLocation INT_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "int_mod_id");
     private static final ResourceLocation CHA_MOD_ID = ResourceLocation.fromNamespaceAndPath(RPGStatsMod.MOD_ID, "cha_mod_id");
@@ -65,7 +67,9 @@ public class RPGStatsHandler {
         // The attributes are such that equipment that increases your RPGStat attribute will affect modifiers
         AttributeMap attributes = player.getAttributes();
 
+        //--------------------
         // Strength
+        //--------------------
         double strength = attributes.getValue(ModAttributes.STRENGTH);
         double strengthMod = Math.floor((strength)/2.0d)+((0.25d*(strength-1))); // 1 attack damage every 2 levels + 0.25 per level. Adjusted to be zero at level 1
         AttributeModifier modifier = new AttributeModifier(
@@ -74,9 +78,43 @@ public class RPGStatsHandler {
 
         Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_DAMAGE)).addOrUpdateTransientModifier(modifier);
 
+        //--------------------
         // Constitution
+        //--------------------
+        double constitution = attributes.getValue(ModAttributes.CONSTITUTION);
+        double constitutionMod = Math.floor((constitution/2.0d))*2.0d; // Every even level increase HP by 1 heart (2)
+        double constitutionMod2 = (Math.ceil((constitution/2.0d))-1)*0.05d; // Every odd level increase knock res by 0.10. Adjusted to be zero at level 1
+        modifier = new AttributeModifier(
+                CON_MOD_ID, constitutionMod, AttributeModifier.Operation.ADD_VALUE
+        );
 
+        Objects.requireNonNull(attributes.getInstance((Attributes.MAX_HEALTH))).addOrUpdateTransientModifier(modifier);
+        player.setHealth(player.getMaxHealth());
 
+        modifier = new AttributeModifier(
+                CON_MOD_ID_2, constitutionMod2, AttributeModifier.Operation.ADD_VALUE
+        );
+
+        Objects.requireNonNull(attributes.getInstance((Attributes.KNOCKBACK_RESISTANCE))).addOrUpdateTransientModifier(modifier);
+
+        //--------------------
+        // Dexterity
+        //--------------------
+        double dexterity = attributes.getValue(ModAttributes.DEXTERITY);
+        double dexterityMod = Math.floor(dexterity)*0.0025d; // Every level increase move speed by 1.25%
+        double dexterityMod2 = Math.floor(dexterity)*1.25d; // Every level increase mining speed by 1.75%
+
+        modifier = new AttributeModifier(
+                DEX_MOD_ID, dexterityMod, AttributeModifier.Operation.ADD_VALUE
+        );
+
+        Objects.requireNonNull(attributes.getInstance(Attributes.MOVEMENT_SPEED)).addOrUpdateTransientModifier(modifier);
+
+        modifier = new AttributeModifier(
+                DEX_MOD_ID_2, dexterityMod2, AttributeModifier.Operation.ADD_VALUE
+        );
+
+        Objects.requireNonNull(attributes.getInstance(Attributes.MINING_EFFICIENCY)).addOrUpdateTransientModifier(modifier);
 
     }
 }

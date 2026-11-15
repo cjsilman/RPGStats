@@ -1,6 +1,7 @@
 package dev.csilman.rpgstats.dataattachment;
 
 import dev.csilman.rpgstats.RPGStatsMod;
+import dev.csilman.rpgstats.networking.RPGLevelingSyncHandler;
 import dev.csilman.rpgstats.networking.RPGStatsSyncHandler;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -27,6 +28,7 @@ public class ModData {
             "rpg_leveling",
             () -> AttachmentType.builder(() -> new RPGLeveling(0.0d, 1, 0, 0))
                     .serialize(RPGLeveling.CODEC)
+                    .sync(new RPGLevelingSyncHandler())
                     .copyOnDeath()
                     .build()
     );
